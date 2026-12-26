@@ -293,7 +293,7 @@ resource appService 'Microsoft.Web/sites@2023-12-01' = {
           value: appInsights.properties.ConnectionString
         }
         {
-          name: 'AzureBlobStorage__ConnectionString'
+          name: 'BlobStorageConnectionString'
           value: '@Microsoft.KeyVault(SecretUri=${keyVault.properties.vaultUri}secrets/storage-connection-string/)'
         }
         {
