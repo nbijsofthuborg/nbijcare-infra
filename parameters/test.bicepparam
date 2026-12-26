@@ -9,6 +9,8 @@ param sqlAdminLogin = 'nbijcareadmin'
 param staticWebAppSkuName = 'Free'
 param staticWebAppSkuTier = 'Free'
 
+param staticWebAppLocation = 'centralus'
+
 param appServicePlanSkuName = 'B1'
 param appServicePlanSkuTier = 'Basic'
 
