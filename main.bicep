@@ -201,7 +201,7 @@ resource sqlServer 'Microsoft.Sql/servers@2022-05-01-preview' = {
     administratorLoginPassword: sqlAdminPassword
     minimalTlsVersion: '1.2'
     publicNetworkAccess: 'Enabled'
-    version: 'Current'
+    version: '12.0'
   }
   tags: tags
 }
