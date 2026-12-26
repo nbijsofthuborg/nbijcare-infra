@@ -329,55 +329,7 @@ resource staticWebApp 'Microsoft.Web/staticSites@2023-12-01' = {
   tags: tags
 }
 
-resource monthlyBudget 'Microsoft.Consumption/budgets@2026-06-01' = {
-  name: 'budget-${projectName}-${environmentLabel}'
-  properties: {
-    amount: monthlyBudgetAmount
-    category: 'Cost'
-    timeGrain: 'Monthly'
-    timePeriod: {
-      startDate: budgetStartDate
-    }
-    notifications: {
-      Actual_50: {
-        enabled: true
-        operator: 'GreaterThan'
-        threshold: 50
-        thresholdType: 'Actual'
-        contactEmails: [ budgetAlertEmail ]
-        contactGroups: []
-        contactRoles: []
-      }
-      Actual_80: {
-        enabled: true
-        operator: 'GreaterThan'
-        threshold: 80
-        thresholdType: 'Actual'
-        contactEmails: [ budgetAlertEmail ]
-        contactGroups: []
-        contactRoles: []
-      }
-      Actual_100: {
-        enabled: true
-        operator: 'GreaterThan'
-        threshold: 100
-        thresholdType: 'Actual'
-        contactEmails: [ budgetAlertEmail ]
-        contactGroups: []
-        contactRoles: []
-      }
-      Forecast_100: {
-        enabled: true
-        operator: 'GreaterThan'
-        threshold: 100
-        thresholdType: 'Forecast'
-        contactEmails: [ budgetAlertEmail ]
-        contactGroups: []
-        contactRoles: []
-      }
-    }
-  }
-}
+
 
 output appServiceName string = appService.name
 output appServiceDefaultHostName string = appService.properties.defaultHostName
@@ -393,4 +345,4 @@ output logAnalyticsWorkspaceId string = logAnalytics.id
 output appInsightsId string = appInsights.id
 output storageAccountName string = storageAccount.name
 output storageContainerName string = storageContainer.name
-output budgetName string = monthlyBudget.name
+output budgetName string = 'skipped'
