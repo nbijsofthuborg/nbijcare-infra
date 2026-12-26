@@ -1,0 +1,70 @@
+name: Deploy infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        type: choice
+        options:
+          - test
+          - prod
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  PROJECT_NAME: nbijcare
+  LOCATION: centralindia
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment == 'test' && 'TEST' || 'PROD' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify Azure context
+        run: |
+          az account show --output table
+
+      - name: Ensure resource group exists
+        run: |
+          RESOURCE_GROUP="rg-${PROJECT_NAME}-${{ inputs.environment }}-${LOCATION}"
+          az group create \
+            --name "$RESOURCE_GROUP" \
+            --location "$LOCATION" \
+            --tags project="$PROJECT_NAME" environment="${{ inputs.environment }}"
+          echo "RESOURCE_GROUP=$RESOURCE_GROUP" >> "$GITHUB_ENV"
+
+      - name: Validate budget email
+        env:
+          BUDGET_ALERT_EMAIL: ${{ secrets.BUDGET_ALERT_EMAIL }}
+        run: |
+          if [ -z "$BUDGET_ALERT_EMAIL" ]; then
+            echo "BUDGET_ALERT_EMAIL is not configured for this environment."
+            exit 1
+          fi
+
+      - name: Deploy Bicep
+        env:
+          BUDGET_ALERT_EMAIL: ${{ secrets.BUDGET_ALERT_EMAIL }}
+        run: |
+          az deployment group create \
+            --resource-group "$RESOURCE_GROUP" \
+            --template-file main.bicep \
+            --parameters "parameters/${{ inputs.environment }}.bicepparam" \
+            --parameters "sqlAdminPassword=${{ secrets.SQL_ADMIN_PASSWORD }}" \
+            --parameters "budgetAlertEmail=$BUDGET_ALERT_EMAIL" \
+            --name "nbijcare-${{ inputs.environment }}-$(date -u +%Y%m%d%H%M%S)" \
+            --output json
